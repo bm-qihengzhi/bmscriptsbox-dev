@@ -2,7 +2,7 @@
 name: bmscriptsbox-dev
 slug: bmscriptsbox-dev
 displayName: 不忙脚本盒子脚本开发
-version: 1.6.1
+version: 1.6.2
 license: MIT
 description: 不忙脚本盒子脚本开发：调用本技能即可把需求写成脚本（Python / Node.js / PowerShell / BAT / AutoHotkey / HTML / EXE 七种形态），产出文件装进盒子直接运行，免配环境、免装依赖、免编译，非技术用户也能上手；开发、修改、调试或排查运行报错时使用。
 ---
@@ -21,7 +21,7 @@ description: 不忙脚本盒子脚本开发：调用本技能即可把需求写�
 
 ---
 
-skill 版本 1.6.1 ｜ 对应盒子文档 docVersion 0.3.0
+skill 版本 1.6.2 ｜ 对应盒子文档 docVersion 0.3.0
 
 文档入口：<https://raw.githubusercontent.com/bm-qihengzhi/BmScriptsBox/main/llms.txt>
 纯 markdown 的分组索引（35 页，每页一句话说明用途），链接直指 `.md` 源文件。
@@ -298,6 +298,29 @@ dependencies = []
 | 强交互（画布标注、多步向导、实时进度） | **本地 HTTP 服务 + webview-cli 加载 URL**（首选，见下）→ `references/webview-ui.md` |
 | 双段式（配置窗口 → 执行窗口） | `config.html` 经 stdin 注入，**必须纯内联、零外部依赖**，套 Vercel 极简风 → `references/ui-style.md` |
 
+#### 自建窗口：页面尺寸必须等于窗口尺寸
+
+webview-cli 开窗口时，页面不写死尺寸，而是撑满窗口，由窗口参数决定最终大小。否则窗口和内容各算各的，四周会留一圈没用的空白，看起来就不精致。
+
+**① 窗口尺寸只在 `main.js` 顶部定义**，页面不出现固定像素宽高：
+
+```js
+const WINDOW_WIDTH = 700;
+const WINDOW_HEIGHT = 680;
+// spawn('webview-cli', ['--width', String(WINDOW_WIDTH), '--height', String(WINDOW_HEIGHT), url])
+```
+
+**② 页面撑满窗口，四周统一留 14px**，主内容区吸收多余高度：
+
+```css
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { display: flex; padding: 14px; }
+.panel { flex: 1; display: flex; flex-direction: column; max-width: 760px; margin: 0 auto; }
+.stage { flex: 1; min-height: 200px; }
+```
+
+`overflow: hidden` 是必须的：宁可内容挤压，也不要出现滚动条。
+
 ### 选模型
 
 需要跑 AI 模型时**不要在脚本里下载**，也不要把模型打进包。在 TOML 用 `[[bmscriptsbox.models]]` 声明，
@@ -305,7 +328,7 @@ dependencies = []
 
 ---
 
-## 6. 十六条硬规则
+## 6. 十七条硬规则
 
 | # | 规则 | 不这么做会怎样 |
 | --- | --- | --- |
@@ -325,6 +348,7 @@ dependencies = []
 | 14 | manual 且有终端要自己收尾：批量倒计时、无参暂停 | cmd 窗口一直挂着；**node 分支里倒计时会卡住调用方**（node 直接 `exit 0`） |
 | 15 | 弱交互先 `params_form`，不要急着画界面 | 样式自己维护、和盒子主题对不上、体积变大 |
 | 16 | 有终端排好版（✅/❌ + 汇总），无终端发 `/api/notify` | 静默脚本跑完，用户完全不知道结果 |
+| 17 | webview-cli 自建窗口的页面撑满窗口：`html,body{height:100%;overflow:hidden}` + 四边 14px，尺寸只在窗口参数里写 | 窗口和内容各算各的，四周留一圈死白，还冒出滚动条 |
 
 ---
 
@@ -359,6 +383,7 @@ dependencies = []
 - [ ] `terminal` 为 `always` / `auto` 的脚本，结束前有倒计时或暂停退出（`node` / `scheduled` 不等待）
 - [ ] 弱交互场景用的是 `params_form`，没有为了一个表单去写自绘窗口或 HTML
 - [ ] 用 HTML 做界面时是「本地 HTTP 服务 + webview-cli」，不是 stdin 注入整页；窗口关闭后服务已 `shutdown()`
+- [ ] webview-cli 窗口的页面撑满窗口（`height:100%` + `overflow:hidden` + 14px 内边距），没有固定像素宽高
 - [ ] `terminal = "never"` 的脚本有 `/api/notify` 气泡；有终端的脚本结尾有汇总行
 - [ ] `inputs` 不超过 1 条
 - [ ] 需要被调用 → 声明了 `node` + `outputs`，并在建窗口前分流

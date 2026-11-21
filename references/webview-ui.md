@@ -167,12 +167,17 @@ class LocalServer(object):
 ```python
 import shutil, subprocess, json
 
+# 窗口尺寸只在这里定义一次，页面按 100% 撑满，不写死像素
+WINDOW_WIDTH = 700
+WINDOW_HEIGHT = 680
+
 def run_window(payload):
     server = LocalServer(lambda: payload)
     url = server.start()
     try:
         exe = shutil.which("webview-cli") or "webview-cli"
-        cmd = [exe, "--title", "标注", "--width", "960", "--height", "680", url]
+        cmd = [exe, "--title", "标注",
+               "--width", str(WINDOW_WIDTH), "--height", str(WINDOW_HEIGHT), url]
         proc = subprocess.run(
             cmd, input="", capture_output=True, text=True,
             encoding="utf-8", errors="replace",
@@ -207,7 +212,51 @@ def run_window(payload):
 
 ---
 
-## 7. 终端可见性：脚本自拉控制台
+## 7. 页面尺寸必须等于窗口尺寸（硬约束）
+
+页面不写死尺寸，而是撑满窗口，由窗口参数决定最终大小。否则窗口和内容各算各的：窗口 960×680、页面却只占 760×560，四周就多出一圈没用的空白，看起来不精致；反过来页面比窗口大则会冒出滚动条。
+
+### 7.1 尺寸只在脚本里定义一次
+
+窗口宽高写在入口脚本顶部（Node 即 `main.js`），页面不出现固定像素宽高：
+
+```js
+const WINDOW_WIDTH = 700;
+const WINDOW_HEIGHT = 680;
+// spawn('webview-cli', ['--width', String(WINDOW_WIDTH), '--height', String(WINDOW_HEIGHT), url])
+```
+
+- 页面里**不要**写 `body { width: 700px }`、`min-width`、`height: 90vh` 这类尺寸——改窗口后还要同步改 CSS，两处必然对不上
+- 想改窗口大小，只改脚本顶部这两个常量
+
+### 7.2 页面撑满窗口，四周统一留 14px
+
+```css
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { display: flex; padding: 14px; }
+.panel { flex: 1; display: flex; flex-direction: column; max-width: 760px; margin: 0 auto; }
+.stage { flex: 1; min-height: 200px; }   /* 主内容区吸收多余高度 */
+```
+
+- `html, body { height: 100% }`：高度从视口继承，页面才真正撑满 webview
+- `body { display: flex; padding: 14px }`：四周内边距一致，`.panel` 用 `flex: 1` 吃满剩余空间
+- `max-width: 760px; margin: 0 auto`：只在**超宽**窗口下限制行长，不是把页面钉死在一个宽度；容器仍由 flex 撑满高度
+- `overflow: hidden` 是必须的：宁可内容挤压，也不要出现滚动条。真需要滚动的只有某一块列表时，把 `overflow: auto` 加在**那个区块**上，别加在 body
+
+### 7.3 自查
+
+- 窗口拉大拉小（或改常量重开），内容跟着变——说明是撑满的
+- 页面四边留白目测一致，没有一侧空白特别宽
+- 任何窗口尺寸下都不出现整页滚动条
+
+### 7.4 与固定尺寸窗口的区别
+
+`params_form` / stdin 注入的 `config.html` 也是画在一个固定尺寸的 webview 里，同样要撑满——
+只是内层卡片可以更窄（见 `ui-style.md` 的 `max-width: 420px`），外层容器照旧 `height: 100%` + 14px 内边距。
+
+---
+
+## 8. 终端可见性：脚本自拉控制台
 
 先回顾 `terminal` 四模式（判断依据是 JSON 中 `data` 是否为空）：
 
@@ -253,13 +302,15 @@ def spawn_console():
 
 ---
 
-## 8. 落地检查清单
+## 9. 落地检查清单
 
 - [ ] `runtime.binaries` 声明了 `webview-cli`
 - [ ] HTTP 服务只绑 `127.0.0.1`、端口用 `0`、只服务固定路由
 - [ ] `serve_forever` 跑在 daemon 线程，`finally` 里 `shutdown()`
 - [ ] webview-cli 用 `CREATE_NO_WINDOW` 启动
 - [ ] 回传走 `window.webview.resolve`，调用方解析 stdout，退出码非 0 视为取消
+- [ ] 窗口宽高只在脚本顶部定义，页面用 `height:100%` + 14px 内边距撑满，没有固定像素宽高
+- [ ] `html, body` 有 `overflow: hidden`，任何窗口尺寸下都不出滚动条
 - [ ] 页面异步取数、惰性取桥、清空/撤销清理草稿
 - [ ] `terminal` 与 `spawn_console()` 时机正确（需要终端才拉）
 
