@@ -1,15 +1,15 @@
 ---
 name: bmscriptsbox-dev
 slug: bmscriptsbox-dev
-displayName: 不忙脚本盒子脚本开发
+displayName: 不忙盒子脚本开发
 version: 1.6.2
 license: MIT
-description: 不忙脚本盒子脚本开发：调用本技能即可把需求写成脚本（Python / Node.js / PowerShell / BAT / AutoHotkey / HTML / EXE 七种形态），产出文件装进盒子直接运行，免配环境、免装依赖、免编译，非技术用户也能上手；开发、修改、调试或排查运行报错时使用。
+description: 不忙盒子脚本开发：调用本技能即可把需求写成脚本（Python / Node.js / PowerShell / BAT / AutoHotkey / HTML / EXE 七种形态），产出文件装进盒子直接运行，免配环境、免装依赖、免编译，非技术用户也能上手；开发、修改、调试或排查运行报错时使用。
 ---
 
-# 不忙脚本盒子脚本开发
+# 不忙盒子脚本开发
 
-[不忙脚本盒子](https://bm-box.cn)是一款 Windows 上的脚本效率工具：脚本可视化管理，多方式触发，支持定时任务与图形化窗口渲染，运行环境和依赖自动配好；接入自己写的脚本，就能自由扩展效率上限。
+[不忙盒子](https://bm-box.cn)是一款 Windows 上的脚本效率工具：脚本可视化管理，多方式触发，支持定时任务与图形化窗口渲染，运行环境和依赖自动配好；接入自己写的脚本，就能自由扩展效率上限。
 
 这正好补上 AI 写脚本的短板。平时让 AI 写个脚本，你还得自己装 Python、装依赖、想清楚怎么触发，分享时还要打包 —— 对非技术用户，每一步都是拦路虎。
 
