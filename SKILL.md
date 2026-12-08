@@ -2,7 +2,7 @@
 name: bmscriptsbox-dev
 slug: bmscriptsbox-dev
 displayName: 不忙盒子脚本开发
-version: 1.6.2
+version: 1.6.3
 license: MIT
 description: 不忙盒子脚本开发：调用本技能即可把需求写成脚本（Python / Node.js / PowerShell / BAT / AutoHotkey / HTML / EXE 七种形态），产出文件装进盒子直接运行，免配环境、免装依赖、免编译，非技术用户也能上手；开发、修改、调试或排查运行报错时使用。
 ---
@@ -21,7 +21,7 @@ description: 不忙盒子脚本开发：调用本技能即可把需求写成脚�
 
 ---
 
-skill 版本 1.6.2 ｜ 对应盒子文档 docVersion 0.3.0
+skill 版本 1.6.3 ｜ 对应盒子文档 docVersion 0.3.0
 
 文档入口：<https://raw.githubusercontent.com/bm-qihengzhi/BmScriptsBox/main/llms.txt>
 纯 markdown 的分组索引（35 页，每页一句话说明用途），链接直指 `.md` 源文件。
@@ -139,6 +139,18 @@ file-classifier/                 # 目录名：英文小写 + 连字符
 ```
 
 打包就是把这层直接压成 ZIP：**根目录下就是这些文件**，不要再套一层 `file-classifier/`。
+
+**交付给普通用户的就是这个 ZIP —— 在盒子里选「本地安装」，指定该 ZIP 即可接入。**不必上架社区，也不必让用户配环境。三种安装方式：
+
+| 方式 | 用户怎么装 | 适合 |
+| --- | --- | --- |
+| **本地安装（默认交付）** | 盒子里选「本地安装」→ 指定脚本 ZIP | 私有脚本、内部工具，代码不公开 |
+| 仓库安装 | 盒子填 GitHub 仓库地址，自动拉取（直连失败会走镜像） | 源码公开、想随时更新 |
+| 社区安装 | 脚本市场搜索 → 一键安装 | 已发布到社区 |
+
+- ZIP 必须含 `bm-scripts-box-rc.toml`；放子目录盒子也能递归扫到，但不推荐——结构不清晰
+- **不要把运行环境或依赖打进 ZIP**：盒子按 `language_version` 自己部署，塞进去只会让包变大
+- 重装同一个 `info.id` 是**覆盖更新**不是新增：入口与图标替换、依赖增量部署、已绑快捷键和用户设置保留；任何步骤失败自动回滚。所以 `info.id` 定下就别再改
 
 ### `bm-scripts-box-rc.toml`（文件名固定，放根目录）
 
@@ -392,7 +404,7 @@ body { display: flex; padding: 14px; }
 - [ ] 双段式脚本的 `config.html`：纯内联样式、无 `<style>`/`<link>`/CDN，套用 Vercel 色板与三层阴影卡片
 - [ ] README 五段齐全（简介 / 核心特性 / 演示 GIF / 安装方法 / 使用方式），段名用模板的
 - [ ] README 里没有内部机制（参数名、JSON 结构、代码变量）；`imgs/demo.gif` 已放或已占位
-- [ ] ZIP 根目录直接含 `bm-scripts-box-rc.toml`，没有多套一层文件夹
+- [ ] ZIP 根目录直接含 `bm-scripts-box-rc.toml`（放子目录也能装但不推荐），且没有把运行环境 / 依赖打进去
 - [ ] 解包到临时目录跑过一次（`terminal="never"` 的节点用子进程自测，见 `references/nodes.md`）
 
 ---
